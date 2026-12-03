@@ -89,3 +89,29 @@ func ProxyToolFilter(ctx context.Context, tools []mcp.Tool) []mcp.Tool {
 
 	return filteredTools
 }
+
+// ProxyPromptFilter filters prompts exposed by MCP proxy for enterprise
+// clients. Discovery and invocation use the same server ACL.
+func ProxyPromptFilter(ctx context.Context, prompts []mcp.Prompt) []mcp.Prompt {
+	serverMode, ok := ctx.Value("mode").(model.ServerMode)
+	if !ok {
+		return nil
+	}
+	if !model.IsEnterpriseMode(serverMode) {
+		return prompts
+	}
+
+	c, ok := ctx.Value("client").(*model.McpClient)
+	if !ok || c == nil {
+		return nil
+	}
+
+	filteredPrompts := make([]mcp.Prompt, 0, len(prompts))
+	for _, prompt := range prompts {
+		serverName, _, valid := splitServerPromptName(prompt.Name)
+		if valid && c.CheckHasServerAccess(serverName) {
+			filteredPrompts = append(filteredPrompts, prompt)
+		}
+	}
+	return filteredPrompts
+}
