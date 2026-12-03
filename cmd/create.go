@@ -178,9 +178,10 @@ func runCreateMcpClient(cmd *cobra.Command, args []string) error {
 			return fmt.Errorf("config file must define a client name")
 		}
 		client = &types.McpClient{
-			Name:        config.Name,
-			Description: config.Description,
-			AllowList:   config.AllowMcpServers,
+			Name:              config.Name,
+			Description:       config.Description,
+			AllowList:         config.AllowMcpServers,
+			ResourceAllowList: config.AllowMcpResources,
 		}
 		accessToken, err := resolveAccessTokenFromConfig(config.AccessToken, config.AccessTokenRef)
 		if err != nil {

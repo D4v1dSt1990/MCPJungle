@@ -119,6 +119,10 @@ const sectionMeta: Record<AppSection, { title: string; subtitle: string }> = {
     title: "Resources",
     subtitle: "Resources registered and proxied through the gateway.",
   },
+  project_permissions: {
+    title: "Projects & Permissions",
+    subtitle: "Resource-scoped authorization",
+  },
   diagnostics: {
     title: "System Info",
     subtitle: "",
@@ -1752,6 +1756,13 @@ export default function App() {
                     </tbody>
                   </table>
                 )}
+              </SectionCard>
+            ) : null}
+
+            {section === "project_permissions" ? (
+              <SectionCard title="Resource authorization" subtitle="Unavailable">
+                <p role="status">No authenticated resource authorization service is connected. Permission changes are disabled.</p>
+                <p>Tool visibility does not grant filesystem access. Existing backend policies remain authoritative.</p>
               </SectionCard>
             ) : null}
 

@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"fmt"
+	"net"
 	"net/http"
 	"strings"
 
@@ -41,6 +42,30 @@ func (s *Server) requireDashboardMode() gin.HandlerFunc {
 		}
 		if currentMode != model.ModeDev {
 			c.AbortWithStatus(http.StatusNotFound)
+			return
+		}
+		c.Next()
+	}
+}
+
+// requireDashboardLoopback keeps the unauthenticated development dashboard
+// local when the gateway is bound to a non-loopback interface. Forwarded
+// client headers are intentionally ignored because they are not an
+// authenticated boundary.
+func (s *Server) requireDashboardLoopback() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		if s.allowNonLoopbackDashboard {
+			c.Next()
+			return
+		}
+		host, _, err := net.SplitHostPort(c.Request.RemoteAddr)
+		if err != nil {
+			c.AbortWithStatusJSON(http.StatusForbidden, gin.H{"error": "dashboard requires a loopback client"})
+			return
+		}
+		ip := net.ParseIP(host)
+		if ip == nil || !ip.IsLoopback() {
+			c.AbortWithStatusJSON(http.StatusForbidden, gin.H{"error": "dashboard requires a loopback client"})
 			return
 		}
 		c.Next()
