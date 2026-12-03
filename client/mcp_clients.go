@@ -93,7 +93,28 @@ func (c *Client) CreateMcpClient(mcpClient *types.McpClient) (string, error) {
 func (c *Client) UpdateMcpClient(mcpClient *types.McpClient) error {
 	u, _ := c.constructAPIEndpoint("/clients/" + mcpClient.Name)
 
-	body, err := json.Marshal(mcpClient)
+	// Pointer fields preserve the distinction between an omitted ACL (for
+	// token-only updates) and an explicit empty ACL (which revokes all grants).
+	payload := struct {
+		Name                string    `json:"name"`
+		Description         string    `json:"description"`
+		AccessToken         string    `json:"access_token,omitempty"`
+		IsCustomAccessToken bool      `json:"is_custom_access_token"`
+		AllowList           *[]string `json:"allow_list,omitempty"`
+		ResourceAllowList   *[]string `json:"resource_allow_list,omitempty"`
+	}{
+		Name:                mcpClient.Name,
+		Description:         mcpClient.Description,
+		AccessToken:         mcpClient.AccessToken,
+		IsCustomAccessToken: mcpClient.IsCustomAccessToken,
+	}
+	if mcpClient.AllowList != nil {
+		payload.AllowList = &mcpClient.AllowList
+	}
+	if mcpClient.ResourceAllowList != nil {
+		payload.ResourceAllowList = &mcpClient.ResourceAllowList
+	}
+	body, err := json.Marshal(payload)
 	if err != nil {
 		return fmt.Errorf("failed to marshal client data: %w", err)
 	}

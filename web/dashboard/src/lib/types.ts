@@ -4,6 +4,7 @@ export type AppSection =
   | "tool_groups"
   | "prompts"
   | "resources"
+  | "project_permissions"
   | "diagnostics";
 
 export interface DashboardEmptyState {
@@ -134,6 +135,17 @@ export interface DashboardResource {
 export interface DashboardResourcesResponse {
   resources: DashboardResource[];
   empty_state?: DashboardEmptyState;
+}
+
+export interface DashboardClientPermissions {
+  name: string;
+  description: string;
+  allowed_servers: string[];
+  allowed_resources: string[];
+}
+
+export interface DashboardClientPermissionsResponse {
+  clients: DashboardClientPermissions[];
 }
 
 export interface DashboardDiagnosticsResponse {

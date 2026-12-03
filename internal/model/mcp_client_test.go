@@ -71,3 +71,51 @@ func TestMcpClient_CheckHasServerAccess(t *testing.T) {
 		})
 	}
 }
+
+func TestMcpClient_CheckHasResourceAccess(t *testing.T) {
+	client := &McpClient{
+		AllowList:         datatypes.JSON(`["server-a"]`),
+		ResourceAllowList: datatypes.JSON(`["mcpj://res/server-a/abc"]`),
+	}
+	if !client.CheckHasResourceAccess("mcpj://res/server-a/abc", "server-a") {
+		t.Fatal("explicit resource grant should be allowed")
+	}
+	if client.CheckHasResourceAccess("mcpj://res/server-a/other", "server-a") {
+		t.Fatal("resource outside the explicit grant should be denied")
+	}
+	if client.CheckHasResourceAccess("mcpj://res/server-b/abc", "server-b") {
+		t.Fatal("server access remains a required condition")
+	}
+}
+
+func TestValidateResourceAllowListJSONRejectsNonCanonicalGrants(t *testing.T) {
+	for _, raw := range []datatypes.JSON{
+		datatypes.JSON(`[]`),
+		datatypes.JSON(`["*"]`),
+		datatypes.JSON(`["mcpj://res/server-a/abc/def"]`),
+	} {
+		if !ValidateResourceAllowListJSON(raw) {
+			t.Fatalf("expected valid resource ACL: %s", raw)
+		}
+	}
+	for _, raw := range []datatypes.JSON{
+		datatypes.JSON(`null`),
+		datatypes.JSON(`["server-a"]`),
+		datatypes.JSON(`["mcpj://res/server-a/"]`),
+		datatypes.JSON(`["mcpj://res/server-a/a b"]`),
+	} {
+		if ValidateResourceAllowListJSON(raw) {
+			t.Fatalf("expected invalid resource ACL: %s", raw)
+		}
+	}
+}
+
+func TestMcpClient_NilReceiverFailsClosed(t *testing.T) {
+	var client *McpClient
+	if client.CheckHasServerAccess("server-a") {
+		t.Fatal("nil client must not have server access")
+	}
+	if client.CheckHasResourceAccess("mcpj://res/server-a/abc", "server-a") {
+		t.Fatal("nil client must not have resource access")
+	}
+}

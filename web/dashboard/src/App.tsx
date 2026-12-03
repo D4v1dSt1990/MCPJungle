@@ -4,6 +4,7 @@ import { api } from "@/lib/api";
 import type {
   AppSection,
   DashboardCreateToolGroupInput,
+  DashboardClientPermissionsResponse,
   DashboardDiagnosticsResponse,
   DashboardOAuthAuthorizationRequired,
   DashboardOverviewResponse,
@@ -51,6 +52,7 @@ interface DashboardData {
   prompts?: DashboardPromptsResponse;
   resources?: DashboardResourcesResponse;
   diagnostics?: DashboardDiagnosticsResponse;
+  clientPermissions?: DashboardClientPermissionsResponse;
 }
 
 interface FeedbackMessage {
@@ -118,6 +120,10 @@ const sectionMeta: Record<AppSection, { title: string; subtitle: string }> = {
   resources: {
     title: "Resources",
     subtitle: "Resources registered and proxied through the gateway.",
+  },
+  project_permissions: {
+    title: "Projects & Permissions",
+    subtitle: "Resource-scoped authorization",
   },
   diagnostics: {
     title: "System Info",
@@ -484,16 +490,17 @@ export default function App() {
     }
     setErrorMessage("");
     try {
-      const [overview, servers, tools, toolGroups, prompts, resources, diagnostics] = await Promise.all([
+      const [overview, servers, tools, toolGroups, prompts, resources, clientPermissions, diagnostics] = await Promise.all([
         api.overview(),
         api.servers(),
         api.tools(),
         api.toolGroups(),
         api.prompts(),
         api.resources(),
+        api.clientPermissions(),
         api.diagnostics(),
       ]);
-      setData({ overview, servers, tools, toolGroups, prompts, resources, diagnostics });
+      setData({ overview, servers, tools, toolGroups, prompts, resources, clientPermissions, diagnostics });
       setExpandedTool((current) =>
         current && tools.tools.some((tool) => tool.canonical_name === current) ? current : null,
       );
@@ -1752,6 +1759,33 @@ export default function App() {
                     </tbody>
                   </table>
                 )}
+              </SectionCard>
+            ) : null}
+
+            {section === "project_permissions" ? (
+              <SectionCard title="Resource authorization" subtitle="Read-only ACL projection">
+                <p role="status">Permissions are displayed from the backend policy. Changes are disabled in this console.</p>
+                {!data.clientPermissions || data.clientPermissions.clients.length === 0 ? (
+                  <p>No MCP clients are configured.</p>
+                ) : (
+                  <div className="table-wrap">
+                    <table>
+                      <thead>
+                        <tr><th>Client</th><th>Servers</th><th>Resources</th></tr>
+                      </thead>
+                      <tbody>
+                        {data.clientPermissions.clients.map((client) => (
+                          <tr key={client.name}>
+                            <td><strong>{client.name}</strong><br />{client.description || "No description"}</td>
+                            <td><code>{client.allowed_servers.join(", ") || "none"}</code></td>
+                            <td><code>{client.allowed_resources.join(", ") || "none"}</code></td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+                <p>Access tokens and mutation controls are intentionally not exposed.</p>
               </SectionCard>
             ) : null}
 
