@@ -2,6 +2,7 @@
 package mcp
 
 import (
+	"context"
 	"fmt"
 	"sync"
 
@@ -96,10 +97,28 @@ func NewMCPService(c *ServiceConfig) (*MCPService, error) {
 
 		sessionManager: sessionManager,
 	}
+	addResourceAuthorizationHook(c.McpProxyServer)
+	addResourceAuthorizationHook(c.SseMcpProxyServer)
 	if err := s.initMCPProxyServer(); err != nil {
 		return nil, fmt.Errorf("failed to initialize MCP proxy server: %w", err)
 	}
 	return s, nil
+}
+
+// addResourceAuthorizationHook installs the metadata filter used by the
+// production proxy servers. Test-only services may omit hooks and still rely
+// on the read-time authorization check.
+func addResourceAuthorizationHook(proxy *server.MCPServer) {
+	hooks := proxy.GetHooks()
+	if hooks == nil {
+		return
+	}
+	hooks.AddAfterListResources(func(ctx context.Context, _ any, _ *mcp.ListResourcesRequest, result *mcp.ListResourcesResult) {
+		if result == nil {
+			return
+		}
+		result.Resources = ProxyResourceFilter(ctx, result.Resources)
+	})
 }
 
 // Shutdown gracefully shuts down the MCP service, closing all stateful sessions.

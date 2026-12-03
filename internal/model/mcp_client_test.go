@@ -71,3 +71,19 @@ func TestMcpClient_CheckHasServerAccess(t *testing.T) {
 		})
 	}
 }
+
+func TestMcpClient_CheckHasResourceAccess(t *testing.T) {
+	client := &McpClient{
+		AllowList:         datatypes.JSON(`["server-a"]`),
+		ResourceAllowList: datatypes.JSON(`["mcpj://res/server-a/abc"]`),
+	}
+	if !client.CheckHasResourceAccess("mcpj://res/server-a/abc", "server-a") {
+		t.Fatal("explicit resource grant should be allowed")
+	}
+	if client.CheckHasResourceAccess("mcpj://res/server-a/other", "server-a") {
+		t.Fatal("resource outside the explicit grant should be denied")
+	}
+	if client.CheckHasResourceAccess("mcpj://res/server-b/abc", "server-b") {
+		t.Fatal("server access remains a required condition")
+	}
+}
