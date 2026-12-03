@@ -54,8 +54,11 @@ func (m *McpClientService) CreateClient(client model.McpClient) (*model.McpClien
 	if client.ResourceAllowList == nil {
 		client.ResourceAllowList = []byte("[]")
 	}
-	if !model.ValidateAllowListJSON(client.AllowList) || !model.ValidateAllowListJSON(client.ResourceAllowList) {
-		return nil, fmt.Errorf("allow lists must be JSON arrays of strings: %w", apierrors.ErrInvalidInput)
+	if !model.ValidateAllowListJSON(client.AllowList) {
+		return nil, fmt.Errorf("allow_list must be a JSON array of strings: %w", apierrors.ErrInvalidInput)
+	}
+	if !model.ValidateResourceAllowListJSON(client.ResourceAllowList) {
+		return nil, fmt.Errorf("resource_allow_list must contain canonical MCPJungle resource URIs: %w", apierrors.ErrInvalidInput)
 	}
 
 	if err := m.db.Create(&client).Error; err != nil {
@@ -107,8 +110,8 @@ func (m *McpClientService) UpdateClient(updatedClient model.McpClient) (*model.M
 		client.AllowList = updatedClient.AllowList
 	}
 	if updatedClient.ResourceAllowList != nil {
-		if !model.ValidateAllowListJSON(updatedClient.ResourceAllowList) {
-			return nil, fmt.Errorf("resource_allow_list must be a JSON array of strings: %w", apierrors.ErrInvalidInput)
+		if !model.ValidateResourceAllowListJSON(updatedClient.ResourceAllowList) {
+			return nil, fmt.Errorf("resource_allow_list must contain canonical MCPJungle resource URIs: %w", apierrors.ErrInvalidInput)
 		}
 		client.ResourceAllowList = updatedClient.ResourceAllowList
 	}

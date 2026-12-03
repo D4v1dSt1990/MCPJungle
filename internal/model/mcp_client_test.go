@@ -88,6 +88,28 @@ func TestMcpClient_CheckHasResourceAccess(t *testing.T) {
 	}
 }
 
+func TestValidateResourceAllowListJSONRejectsNonCanonicalGrants(t *testing.T) {
+	for _, raw := range []datatypes.JSON{
+		datatypes.JSON(`[]`),
+		datatypes.JSON(`["*"]`),
+		datatypes.JSON(`["mcpj://res/server-a/abc"]`),
+	} {
+		if !ValidateResourceAllowListJSON(raw) {
+			t.Fatalf("expected valid resource ACL: %s", raw)
+		}
+	}
+	for _, raw := range []datatypes.JSON{
+		datatypes.JSON(`null`),
+		datatypes.JSON(`["server-a"]`),
+		datatypes.JSON(`["mcpj://res/server-a/abc/extra"]`),
+		datatypes.JSON(`["mcpj://res/server-a/a b"]`),
+	} {
+		if ValidateResourceAllowListJSON(raw) {
+			t.Fatalf("expected invalid resource ACL: %s", raw)
+		}
+	}
+}
+
 func TestMcpClient_NilReceiverFailsClosed(t *testing.T) {
 	var client *McpClient
 	if client.CheckHasServerAccess("server-a") {
