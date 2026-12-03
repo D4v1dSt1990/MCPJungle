@@ -137,6 +137,17 @@ export interface DashboardResourcesResponse {
   empty_state?: DashboardEmptyState;
 }
 
+export interface DashboardClientPermissions {
+  name: string;
+  description: string;
+  allowed_servers: string[];
+  allowed_resources: string[];
+}
+
+export interface DashboardClientPermissionsResponse {
+  clients: DashboardClientPermissions[];
+}
+
 export interface DashboardDiagnosticsResponse {
   version: string;
   mode: string;
