@@ -87,3 +87,13 @@ func TestMcpClient_CheckHasResourceAccess(t *testing.T) {
 		t.Fatal("server access remains a required condition")
 	}
 }
+
+func TestMcpClient_NilReceiverFailsClosed(t *testing.T) {
+	var client *McpClient
+	if client.CheckHasServerAccess("server-a") {
+		t.Fatal("nil client must not have server access")
+	}
+	if client.CheckHasResourceAccess("mcpj://res/server-a/abc", "server-a") {
+		t.Fatal("nil client must not have resource access")
+	}
+}
