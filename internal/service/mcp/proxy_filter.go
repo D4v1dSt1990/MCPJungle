@@ -35,7 +35,10 @@ func ProxyResourceFilter(ctx context.Context, resources []mcp.Resource) []mcp.Re
 
 func authorizeProxyResourceAccess(ctx context.Context, resourceURI, serverName string) error {
 	serverMode, ok := ctx.Value("mode").(model.ServerMode)
-	if !ok || !model.IsEnterpriseMode(serverMode) {
+	if !ok {
+		return fmt.Errorf("missing or invalid MCP server mode")
+	}
+	if !model.IsEnterpriseMode(serverMode) {
 		return nil
 	}
 	c, ok := ctx.Value("client").(*model.McpClient)
