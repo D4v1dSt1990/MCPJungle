@@ -94,10 +94,12 @@ func TestRequireDashboardLoopback(t *testing.T) {
 	tests := []struct {
 		name           string
 		remoteAddr     string
+		forwardedFor   string
 		expectedStatus int
 	}{
 		{name: "ipv4 loopback", remoteAddr: "127.0.0.1:8080", expectedStatus: http.StatusOK},
 		{name: "ipv6 loopback", remoteAddr: "[::1]:8080", expectedStatus: http.StatusOK},
+		{name: "forwarded remote is ignored", remoteAddr: "127.0.0.1:8080", forwardedFor: "192.0.2.10", expectedStatus: http.StatusOK},
 		{name: "remote ipv4", remoteAddr: "192.0.2.10:8080", expectedStatus: http.StatusForbidden},
 		{name: "invalid remote address", remoteAddr: "not-an-address", expectedStatus: http.StatusForbidden},
 	}
@@ -106,6 +108,9 @@ func TestRequireDashboardLoopback(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			req := httptest.NewRequest(http.MethodGet, "/dashboard", nil)
 			req.RemoteAddr = tt.remoteAddr
+			if tt.forwardedFor != "" {
+				req.Header.Set("X-Forwarded-For", tt.forwardedFor)
+			}
 			w := httptest.NewRecorder()
 			router.ServeHTTP(w, req)
 			if w.Code != tt.expectedStatus {
