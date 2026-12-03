@@ -123,6 +123,9 @@ func (s *Server) dashboardClientPermissionsHandler() gin.HandlerFunc {
 }
 
 func decodeDashboardStringList(raw []byte) ([]string, bool) {
+	if len(raw) == 0 {
+		return []string{}, true
+	}
 	var values []string
 	if err := json.Unmarshal(raw, &values); err != nil || values == nil {
 		return nil, false
