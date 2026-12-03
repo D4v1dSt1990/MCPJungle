@@ -143,6 +143,28 @@ func TestAuthorizeProxyServerAccessFailsClosedForMissingContext(t *testing.T) {
 	assert.Error(t, authorizeProxyServerAccess(invalidMode, "time"))
 }
 
+func TestMCPProxyToolCallHandlerFailsClosedForMissingContext(t *testing.T) {
+	t.Parallel()
+
+	service := &MCPService{}
+	request := mcp.CallToolRequest{}
+	request.Params.Name = "time__get_current_time"
+
+	_, err := service.MCPProxyToolCallHandler(context.Background(), request)
+	assert.ErrorContains(t, err, "missing or invalid MCP server mode")
+}
+
+func TestMCPProxyPromptHandlerFailsClosedForMissingContext(t *testing.T) {
+	t.Parallel()
+
+	service := &MCPService{}
+	request := mcp.GetPromptRequest{}
+	request.Params.Name = "time__review"
+
+	_, err := service.mcpProxyPromptHandler(context.Background(), request)
+	assert.ErrorContains(t, err, "missing or invalid MCP server mode")
+}
+
 func TestMcpProxyToolFilter_EnterpriseMalformedToolNamesAreDenied(t *testing.T) {
 	t.Parallel()
 
