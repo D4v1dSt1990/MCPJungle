@@ -24,7 +24,7 @@ type McpClient struct {
 
 	// ResourceAllowList contains canonical MCPJungle resource URIs this client
 	// may list and read. Resource access also requires server access.
-	ResourceAllowList datatypes.JSON `json:"resource_allow_list" gorm:"type:jsonb; not null"`
+	ResourceAllowList datatypes.JSON `json:"resource_allow_list" gorm:"type:jsonb; not null;default:'[]'"`
 }
 
 func decodeAllowList(raw datatypes.JSON) ([]string, bool) {
