@@ -82,6 +82,39 @@ func TestRequireInitialized(t *testing.T) {
 	}
 }
 
+func TestRequireDashboardLoopback(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	server := &Server{}
+	router := gin.New()
+	router.Use(server.requireDashboardLoopback())
+	router.GET("/dashboard", func(c *gin.Context) {
+		c.Status(http.StatusOK)
+	})
+
+	tests := []struct {
+		name           string
+		remoteAddr     string
+		expectedStatus int
+	}{
+		{name: "ipv4 loopback", remoteAddr: "127.0.0.1:8080", expectedStatus: http.StatusOK},
+		{name: "ipv6 loopback", remoteAddr: "[::1]:8080", expectedStatus: http.StatusOK},
+		{name: "remote ipv4", remoteAddr: "192.0.2.10:8080", expectedStatus: http.StatusForbidden},
+		{name: "invalid remote address", remoteAddr: "not-an-address", expectedStatus: http.StatusForbidden},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			req := httptest.NewRequest(http.MethodGet, "/dashboard", nil)
+			req.RemoteAddr = tt.remoteAddr
+			w := httptest.NewRecorder()
+			router.ServeHTTP(w, req)
+			if w.Code != tt.expectedStatus {
+				t.Fatalf("expected status %d, got %d", tt.expectedStatus, w.Code)
+			}
+		})
+	}
+}
+
 func TestVerifyUserAuthForAPIAccess(t *testing.T) {
 	gin.SetMode(gin.TestMode)
 	setup := testhelpers.SetupTestDB(t)

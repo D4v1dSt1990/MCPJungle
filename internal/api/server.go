@@ -203,9 +203,10 @@ func (s *Server) setupRouter() (*gin.Engine, error) {
 		if err != nil {
 			return nil, err
 		}
-		r.GET("/", s.requireInitialized(), requireDashboardMode, gin.WrapH(dashboardFileServer))
-		r.GET("/index.html", s.requireInitialized(), requireDashboardMode, gin.WrapH(dashboardFileServer))
-		r.GET("/assets/*filepath", s.requireInitialized(), requireDashboardMode, gin.WrapH(dashboardFileServer))
+		requireDashboardLoopback := s.requireDashboardLoopback()
+		r.GET("/", s.requireInitialized(), requireDashboardMode, requireDashboardLoopback, gin.WrapH(dashboardFileServer))
+		r.GET("/index.html", s.requireInitialized(), requireDashboardMode, requireDashboardLoopback, gin.WrapH(dashboardFileServer))
+		r.GET("/assets/*filepath", s.requireInitialized(), requireDashboardMode, requireDashboardLoopback, gin.WrapH(dashboardFileServer))
 	}
 
 	// Set up the MCP proxy server on /mcp
@@ -357,6 +358,7 @@ func (s *Server) setupRouter() (*gin.Engine, error) {
 			"/api/dashboard",
 			s.requireInitialized(),
 			requireDashboardMode,
+			s.requireDashboardLoopback(),
 		)
 		{
 			dashboardAPI.GET("/overview", s.dashboardOverviewHandler())
