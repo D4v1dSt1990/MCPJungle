@@ -13,12 +13,18 @@ import (
 )
 
 func authorizeProxyServerAccess(ctx context.Context, serverName string) error {
-	serverMode := ctx.Value("mode").(model.ServerMode)
+	serverMode, ok := ctx.Value("mode").(model.ServerMode)
+	if !ok {
+		return fmt.Errorf("missing or invalid MCP server mode")
+	}
 	if !model.IsEnterpriseMode(serverMode) {
 		return nil
 	}
 
-	c := ctx.Value("client").(*model.McpClient)
+	c, ok := ctx.Value("client").(*model.McpClient)
+	if !ok || c == nil {
+		return fmt.Errorf("missing authenticated MCP client")
+	}
 	if !c.CheckHasServerAccess(serverName) {
 		return fmt.Errorf("client %s is not authorized to access MCP server %s", c.Name, serverName)
 	}

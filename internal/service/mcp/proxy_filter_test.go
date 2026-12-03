@@ -131,6 +131,18 @@ func TestMcpProxyToolFilter_EnterpriseNilClientInContext(t *testing.T) {
 	assert.Empty(t, got)
 }
 
+func TestAuthorizeProxyServerAccessFailsClosedForMissingContext(t *testing.T) {
+	t.Parallel()
+
+	assert.Error(t, authorizeProxyServerAccess(context.Background(), "time"))
+
+	ctx := context.WithValue(context.Background(), "mode", model.ModeEnterprise)
+	assert.Error(t, authorizeProxyServerAccess(ctx, "time"))
+
+	invalidMode := context.WithValue(context.Background(), "mode", "enterprise")
+	assert.Error(t, authorizeProxyServerAccess(invalidMode, "time"))
+}
+
 func TestMcpProxyToolFilter_EnterpriseMalformedToolNamesAreDenied(t *testing.T) {
 	t.Parallel()
 
