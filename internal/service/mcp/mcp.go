@@ -119,6 +119,12 @@ func addResourceAuthorizationHook(proxy *server.MCPServer) {
 		}
 		result.Resources = ProxyResourceFilter(ctx, result.Resources)
 	})
+	hooks.AddAfterListPrompts(func(ctx context.Context, _ any, _ *mcp.ListPromptsRequest, result *mcp.ListPromptsResult) {
+		if result == nil {
+			return
+		}
+		result.Prompts = ProxyPromptFilter(ctx, result.Prompts)
+	})
 }
 
 // Shutdown gracefully shuts down the MCP service, closing all stateful sessions.

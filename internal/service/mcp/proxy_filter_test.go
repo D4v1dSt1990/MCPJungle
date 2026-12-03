@@ -167,6 +167,25 @@ func TestMcpProxyResourceFilterRequiresExplicitResourceGrant(t *testing.T) {
 	assert.Equal(t, []string{"allowed"}, resourceNames(got))
 }
 
+func TestMcpProxyPromptFilterUsesServerACL(t *testing.T) {
+	t.Parallel()
+
+	ctx := context.WithValue(context.Background(), "mode", model.ModeEnterprise)
+	ctx = context.WithValue(ctx, "client", &model.McpClient{
+		Name:      "scoped-client",
+		AllowList: datatypes.JSON(`["time"]`),
+	})
+
+	got := ProxyPromptFilter(ctx, []mcp.Prompt{
+		{Name: "time__allowed"},
+		{Name: "other__denied"},
+		{Name: "malformed"},
+	})
+	assert.Equal(t, []string{"time__allowed"}, promptNames(got))
+
+	assert.Empty(t, ProxyPromptFilter(context.Background(), []mcp.Prompt{{Name: "time__allowed"}}))
+}
+
 func resourceNames(resources []mcp.Resource) []string {
 	names := make([]string, len(resources))
 	for i, resource := range resources {
@@ -179,6 +198,14 @@ func toolNames(tools []mcp.Tool) []string {
 	names := make([]string, len(tools))
 	for i, tool := range tools {
 		names[i] = tool.Name
+	}
+	return names
+}
+
+func promptNames(prompts []mcp.Prompt) []string {
+	names := make([]string, len(prompts))
+	for i, prompt := range prompts {
+		names[i] = prompt.Name
 	}
 	return names
 }
