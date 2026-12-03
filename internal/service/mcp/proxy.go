@@ -93,7 +93,7 @@ func (m *MCPService) mcpProxyResourceHandler(ctx context.Context, request mcp.Re
 		return nil, fmt.Errorf("failed to get resource %s from DB: %w", request.Params.URI, err)
 	}
 
-	if err := authorizeProxyServerAccess(ctx, resource.Server.Name); err != nil {
+	if err := authorizeProxyResourceAccess(ctx, resource.URI, resource.Server.Name); err != nil {
 		return nil, err
 	}
 

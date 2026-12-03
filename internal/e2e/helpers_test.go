@@ -123,11 +123,13 @@ func setupE2EServer(t *testing.T, mode model.ServerMode) *e2eEnv {
 	require.NoError(t, migrations.Migrate(db))
 
 	mcpProxy := server.NewMCPServer("MCPJungle", "0.0.1",
+		server.WithHooks(&server.Hooks{}),
 		server.WithToolCapabilities(true),
 		server.WithPromptCapabilities(true),
 		server.WithToolFilter(mcpSvc.ProxyToolFilter),
 	)
 	sseMcpProxy := server.NewMCPServer("MCPJungle SSE", "0.0.1",
+		server.WithHooks(&server.Hooks{}),
 		server.WithToolCapabilities(true),
 		server.WithPromptCapabilities(true),
 		server.WithToolFilter(mcpSvc.ProxyToolFilter),
@@ -243,8 +245,9 @@ func promptNames(prompts []map[string]any) []string {
 func createMcpClient(t *testing.T, env *e2eEnv, name string, allowList []string) string {
 	t.Helper()
 	resp := env.do(t, http.MethodPost, "/api/v0/clients", map[string]any{
-		"name":       name,
-		"allow_list": allowList,
+		"name":                name,
+		"allow_list":          allowList,
+		"resource_allow_list": []string{"*"},
 	}, env.adminToken)
 	defer drain(resp)
 	require.Equal(t, http.StatusCreated, resp.StatusCode, "create MCP client %q", name)

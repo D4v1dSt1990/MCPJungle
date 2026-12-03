@@ -147,6 +147,34 @@ func TestMcpProxyToolFilter_EnterpriseMalformedToolNamesAreDenied(t *testing.T) 
 	assert.Equal(t, []string{"time__get_current_time"}, toolNames(got))
 }
 
+func TestMcpProxyResourceFilterRequiresExplicitResourceGrant(t *testing.T) {
+	t.Parallel()
+
+	allowedURI := buildResourceURI("time", "resource://status")
+	ctx := context.WithValue(context.Background(), "mode", model.ModeEnterprise)
+	ctx = context.WithValue(ctx, "client", &model.McpClient{
+		Name:              "scoped-client",
+		AllowList:         datatypes.JSON(`["time"]`),
+		ResourceAllowList: datatypes.JSON(`["` + allowedURI + `"]`),
+	})
+
+	got := ProxyResourceFilter(ctx, []mcp.Resource{
+		{URI: allowedURI, Name: "allowed"},
+		{URI: buildResourceURI("time", "resource://secret"), Name: "secret"},
+		{URI: buildResourceURI("other", "resource://status"), Name: "other"},
+	})
+
+	assert.Equal(t, []string{"allowed"}, resourceNames(got))
+}
+
+func resourceNames(resources []mcp.Resource) []string {
+	names := make([]string, len(resources))
+	for i, resource := range resources {
+		names[i] = resource.Name
+	}
+	return names
+}
+
 func toolNames(tools []mcp.Tool) []string {
 	names := make([]string, len(tools))
 	for i, tool := range tools {

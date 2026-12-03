@@ -396,8 +396,9 @@ func TestMCPProxyResourceHandlerEnterpriseAllowsAuthorizedClient(t *testing.T) {
 	req.Params.URI = buildResourceURI("test-server", "resource://test/status")
 	ctx := context.WithValue(context.Background(), "mode", model.ModeEnterprise)
 	ctx = context.WithValue(ctx, "client", &model.McpClient{
-		Name:      "scoped-client",
-		AllowList: datatypes.JSON(`["test-server"]`),
+		Name:              "scoped-client",
+		AllowList:         datatypes.JSON(`["test-server"]`),
+		ResourceAllowList: datatypes.JSON(`["mcpj://res/test-server/cmVzb3VyY2U6Ly90ZXN0L3N0YXR1cw"]`),
 	})
 
 	contents, err := service.mcpProxyResourceHandler(ctx, req)

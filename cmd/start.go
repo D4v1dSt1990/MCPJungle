@@ -162,6 +162,7 @@ func newProxyServers() (*server.MCPServer, *server.MCPServer) {
 	mcpProxyServer := server.NewMCPServer(
 		"MCPJungle Proxy MCP Server",
 		proxyVersion,
+		server.WithHooks(&server.Hooks{}),
 		server.WithResourceCapabilities(false, false),
 		server.WithToolCapabilities(true),
 		server.WithPromptCapabilities(true),
@@ -170,6 +171,7 @@ func newProxyServers() (*server.MCPServer, *server.MCPServer) {
 	sseMcpProxyServer := server.NewMCPServer(
 		"MCPJungle Proxy MCP Server for SSE transport",
 		proxyVersion,
+		server.WithHooks(&server.Hooks{}),
 		server.WithResourceCapabilities(false, false),
 		server.WithToolCapabilities(true),
 		server.WithPromptCapabilities(true),
