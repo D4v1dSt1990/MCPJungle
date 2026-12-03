@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/mark3labs/mcp-go/mcp"
+	"github.com/mark3labs/mcp-go/server"
 	"github.com/mcpjungle/mcpjungle/internal/model"
 	"github.com/stretchr/testify/assert"
 	"gorm.io/datatypes"
@@ -184,6 +185,26 @@ func TestMcpProxyPromptFilterUsesServerACL(t *testing.T) {
 	assert.Equal(t, []string{"time__allowed"}, promptNames(got))
 
 	assert.Empty(t, ProxyPromptFilter(context.Background(), []mcp.Prompt{{Name: "time__allowed"}}))
+}
+
+func TestPromptAuthorizationHookFiltersDiscoveryResult(t *testing.T) {
+	proxy := server.NewMCPServer("proxy", "test", server.WithHooks(&server.Hooks{}))
+	addResourceAuthorizationHook(proxy)
+	hooks := proxy.GetHooks()
+	if len(hooks.OnAfterListPrompts) != 1 {
+		t.Fatalf("expected one prompt authorization hook, got %d", len(hooks.OnAfterListPrompts))
+	}
+
+	ctx := context.WithValue(context.Background(), "mode", model.ModeEnterprise)
+	ctx = context.WithValue(ctx, "client", &model.McpClient{
+		AllowList: datatypes.JSON(`["time"]`),
+	})
+	result := &mcp.ListPromptsResult{Prompts: []mcp.Prompt{
+		{Name: "time__allowed"},
+		{Name: "other__denied"},
+	}}
+	hooks.OnAfterListPrompts[0](ctx, nil, nil, result)
+	assert.Equal(t, []string{"time__allowed"}, promptNames(result.Prompts))
 }
 
 func resourceNames(resources []mcp.Resource) []string {
