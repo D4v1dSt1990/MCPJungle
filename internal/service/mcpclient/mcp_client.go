@@ -95,11 +95,12 @@ func (m *McpClientService) UpdateClient(updatedClient model.McpClient) (*model.M
 		return nil, err
 	}
 
-	if err := internal.ValidateAccessToken(updatedClient.AccessToken); err != nil {
-		return nil, fmt.Errorf("invalid access token: %v: %w", err, apierrors.ErrInvalidInput)
+	if updatedClient.AccessToken != "" {
+		if err := internal.ValidateAccessToken(updatedClient.AccessToken); err != nil {
+			return nil, fmt.Errorf("invalid access token: %v: %w", err, apierrors.ErrInvalidInput)
+		}
+		client.AccessToken = updatedClient.AccessToken
 	}
-
-	client.AccessToken = updatedClient.AccessToken
 	if updatedClient.AllowList != nil {
 		if !model.ValidateAllowListJSON(updatedClient.AllowList) {
 			return nil, fmt.Errorf("allow_list must be a JSON array of strings: %w", apierrors.ErrInvalidInput)
