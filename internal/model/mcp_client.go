@@ -47,6 +47,9 @@ func ValidateAllowListJSON(raw datatypes.JSON) bool {
 // CheckHasServerAccess returns true if this client has access to the specified MCP server.
 // If not, it returns false.
 func (c *McpClient) CheckHasServerAccess(serverName string) bool {
+	if c == nil {
+		return false
+	}
 	allowedServers, ok := decodeAllowList(c.AllowList)
 	if !ok {
 		return false
@@ -63,6 +66,9 @@ func (c *McpClient) CheckHasServerAccess(serverName string) bool {
 // CheckHasResourceAccess returns true only when the client has both access to
 // the resource's server and an explicit resource URI grant.
 func (c *McpClient) CheckHasResourceAccess(resourceURI, serverName string) bool {
+	if c == nil {
+		return false
+	}
 	if !c.CheckHasServerAccess(serverName) {
 		return false
 	}
