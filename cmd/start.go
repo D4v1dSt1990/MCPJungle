@@ -45,10 +45,11 @@ const (
 	// its tools can act on the upstreams it proxies.
 	BindHostEnvVar = "MCPJUNGLE_BIND_HOST"
 
-	DBUrlEnvVar            = "DATABASE_URL"
-	SQLiteDBPathEnvVar     = "SQLITE_DB_PATH"
-	ServerModeEnvVar       = "SERVER_MODE"
-	TelemetryEnabledEnvVar = "OTEL_ENABLED"
+	DBUrlEnvVar                     = "DATABASE_URL"
+	SQLiteDBPathEnvVar              = "SQLITE_DB_PATH"
+	ServerModeEnvVar                = "SERVER_MODE"
+	TelemetryEnabledEnvVar          = "OTEL_ENABLED"
+	DashboardAllowNonLoopbackEnvVar = "MCPJUNGLE_DASHBOARD_ALLOW_NON_LOOPBACK"
 )
 
 const (
@@ -247,6 +248,18 @@ func isTelemetryEnabled(desiredServerMode model.ServerMode) (bool, error) {
 	return telemetryEnabled, nil
 }
 
+func isNonLoopbackDashboardAllowed() (bool, error) {
+	value := strings.ToLower(strings.TrimSpace(os.Getenv(DashboardAllowNonLoopbackEnvVar)))
+	if value == "" {
+		return false, nil
+	}
+	allowed, err := strconv.ParseBool(value)
+	if err != nil {
+		return false, fmt.Errorf("invalid value for %s environment variable: '%s', valid values are 'true' or 'false'", DashboardAllowNonLoopbackEnvVar, value)
+	}
+	return allowed, nil
+}
+
 // getBindHost returns the interface to bind to.
 // precedence: command line flag > environment variable > all interfaces
 // An explicit empty --host is meaningful: it forces the historical all-interface
@@ -398,6 +411,10 @@ func runStartServer(cmd *cobra.Command, args []string) error {
 	if err != nil {
 		return err
 	}
+	dashboardAllowNonLoopback, err := isNonLoopbackDashboardAllowed()
+	if err != nil {
+		return err
+	}
 	otelConfig := &telemetry.Config{
 		ServiceName: "mcpjungle",
 		Enabled:     telemetryEnabled,
@@ -507,16 +524,17 @@ func runStartServer(cmd *cobra.Command, args []string) error {
 
 	// create the API server
 	opts := &api.ServerOptions{
-		MCPProxyServer:    mcpProxyServer,
-		SseMcpProxyServer: sseMcpProxyServer,
-		MCPService:        mcpService,
-		MCPClientService:  mcpClientService,
-		ConfigService:     configService,
-		UserService:       userService,
-		ToolGroupService:  toolGroupService,
-		DashboardService:  dashboardService,
-		OtelProviders:     otelProviders,
-		Metrics:           mcpMetrics,
+		MCPProxyServer:            mcpProxyServer,
+		SseMcpProxyServer:         sseMcpProxyServer,
+		MCPService:                mcpService,
+		MCPClientService:          mcpClientService,
+		ConfigService:             configService,
+		UserService:               userService,
+		ToolGroupService:          toolGroupService,
+		DashboardService:          dashboardService,
+		OtelProviders:             otelProviders,
+		Metrics:                   mcpMetrics,
+		AllowNonLoopbackDashboard: dashboardAllowNonLoopback,
 	}
 	s, err := api.NewServer(opts)
 	if err != nil {

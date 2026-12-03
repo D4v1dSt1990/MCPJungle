@@ -120,6 +120,22 @@ func TestRequireDashboardLoopback(t *testing.T) {
 	}
 }
 
+func TestRequireDashboardLoopbackAllowsExplicitDockerConfiguration(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	server := &Server{allowNonLoopbackDashboard: true}
+	router := gin.New()
+	router.Use(server.requireDashboardLoopback())
+	router.GET("/dashboard", func(c *gin.Context) { c.Status(http.StatusOK) })
+
+	req := httptest.NewRequest(http.MethodGet, "/dashboard", nil)
+	req.RemoteAddr = "172.18.0.1:8080"
+	w := httptest.NewRecorder()
+	router.ServeHTTP(w, req)
+	if w.Code != http.StatusOK {
+		t.Fatalf("expected explicit Docker configuration to allow the published dashboard, got %d", w.Code)
+	}
+}
+
 func TestVerifyUserAuthForAPIAccess(t *testing.T) {
 	gin.SetMode(gin.TestMode)
 	setup := testhelpers.SetupTestDB(t)

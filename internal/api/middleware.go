@@ -54,6 +54,10 @@ func (s *Server) requireDashboardMode() gin.HandlerFunc {
 // authenticated boundary.
 func (s *Server) requireDashboardLoopback() gin.HandlerFunc {
 	return func(c *gin.Context) {
+		if s.allowNonLoopbackDashboard {
+			c.Next()
+			return
+		}
 		host, _, err := net.SplitHostPort(c.Request.RemoteAddr)
 		if err != nil {
 			c.AbortWithStatusJSON(http.StatusForbidden, gin.H{"error": "dashboard requires a loopback client"})

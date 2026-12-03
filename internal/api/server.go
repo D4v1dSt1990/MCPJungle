@@ -30,6 +30,11 @@ const (
 )
 
 type ServerOptions struct {
+	// AllowNonLoopbackDashboard permits the explicitly configured local Docker
+	// deployment to reach the development dashboard through port publishing.
+	// It must remain disabled for ordinary host-bound deployments.
+	AllowNonLoopbackDashboard bool
+
 	// MCPProxyServer is the MCP proxy server instance that contains tools for all MCP servers
 	// using the stdio or streamable http transport.
 	MCPProxyServer *server.MCPServer
@@ -53,6 +58,8 @@ type ServerOptions struct {
 
 // Server represents the MCPJungle registry server that handles MCP proxy and API requests
 type Server struct {
+	allowNonLoopbackDashboard bool
+
 	router *gin.Engine
 
 	mcpProxyServer    *server.MCPServer
@@ -98,17 +105,18 @@ type dashboardOAuthSessionResult struct {
 // NewServer initializes a new Gin server for MCPJungle registry and MCP proxy
 func NewServer(opts *ServerOptions) (*Server, error) {
 	s := &Server{
-		mcpProxyServer:        opts.MCPProxyServer,
-		sseMcpProxyServer:     opts.SseMcpProxyServer,
-		mcpService:            opts.MCPService,
-		mcpClientService:      opts.MCPClientService,
-		configService:         opts.ConfigService,
-		userService:           opts.UserService,
-		toolGroupService:      opts.ToolGroupService,
-		dashboardService:      opts.DashboardService,
-		otelProviders:         opts.OtelProviders,
-		metrics:               opts.Metrics,
-		dashboardOAuthResults: make(map[string]dashboardOAuthSessionResult),
+		allowNonLoopbackDashboard: opts.AllowNonLoopbackDashboard,
+		mcpProxyServer:            opts.MCPProxyServer,
+		sseMcpProxyServer:         opts.SseMcpProxyServer,
+		mcpService:                opts.MCPService,
+		mcpClientService:          opts.MCPClientService,
+		configService:             opts.ConfigService,
+		userService:               opts.UserService,
+		toolGroupService:          opts.ToolGroupService,
+		dashboardService:          opts.DashboardService,
+		otelProviders:             opts.OtelProviders,
+		metrics:                   opts.Metrics,
+		dashboardOAuthResults:     make(map[string]dashboardOAuthSessionResult),
 	}
 
 	// Set up the router after the server is fully initialized
