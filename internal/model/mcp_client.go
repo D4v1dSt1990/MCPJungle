@@ -69,7 +69,7 @@ func isCanonicalResourceURI(value string) bool {
 	if !strings.HasPrefix(value, prefix) {
 		return false
 	}
-	parts := strings.Split(value[len(prefix):], "/")
+	parts := strings.SplitN(value[len(prefix):], "/", 2)
 	if len(parts) != 2 || parts[0] == "" || parts[1] == "" {
 		return false
 	}
