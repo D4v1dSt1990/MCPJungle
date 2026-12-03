@@ -2,6 +2,7 @@ package model
 
 import (
 	"encoding/json"
+	"strings"
 
 	"github.com/mcpjungle/mcpjungle/pkg/types"
 	"gorm.io/datatypes"
@@ -42,6 +43,44 @@ func decodeAllowList(raw datatypes.JSON) ([]string, bool) {
 func ValidateAllowListJSON(raw datatypes.JSON) bool {
 	_, ok := decodeAllowList(raw)
 	return ok
+}
+
+// ValidateResourceAllowListJSON validates resource grants at the persistence
+// boundary. A resource grant is either the explicit all-resources wildcard or
+// one canonical MCPJungle URI: mcpj://res/{server}/{encoded-resource}.
+func ValidateResourceAllowListJSON(raw datatypes.JSON) bool {
+	values, ok := decodeAllowList(raw)
+	if !ok {
+		return false
+	}
+	for _, value := range values {
+		if value == types.AllowAllMcpResources {
+			continue
+		}
+		if !isCanonicalResourceURI(value) {
+			return false
+		}
+	}
+	return true
+}
+
+func isCanonicalResourceURI(value string) bool {
+	const prefix = "mcpj://res/"
+	if !strings.HasPrefix(value, prefix) {
+		return false
+	}
+	parts := strings.Split(value[len(prefix):], "/")
+	if len(parts) != 2 || parts[0] == "" || parts[1] == "" {
+		return false
+	}
+	for _, part := range parts {
+		if strings.IndexFunc(part, func(r rune) bool {
+			return r <= 0x20 || r == 0x7f
+		}) >= 0 {
+			return false
+		}
+	}
+	return true
 }
 
 // CheckHasServerAccess returns true if this client has access to the specified MCP server.
