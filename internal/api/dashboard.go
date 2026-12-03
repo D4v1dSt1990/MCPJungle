@@ -126,11 +126,14 @@ func decodeDashboardStringList(raw []byte) ([]string, bool) {
 	if len(raw) == 0 {
 		return []string{}, true
 	}
-	var values []string
-	if err := json.Unmarshal(raw, &values); err != nil || values == nil {
+	var values *[]string
+	if err := json.Unmarshal(raw, &values); err != nil {
 		return nil, false
 	}
-	return values, true
+	if values == nil {
+		return []string{}, true
+	}
+	return *values, true
 }
 
 func requestBaseURL(c *gin.Context) string {
