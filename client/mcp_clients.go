@@ -59,7 +59,31 @@ func (c *Client) DeleteMcpClient(name string) error {
 func (c *Client) CreateMcpClient(mcpClient *types.McpClient) (string, error) {
 	u, _ := c.constructAPIEndpoint("/clients")
 
-	body, err := json.Marshal(mcpClient)
+	// Creation treats omitted ACLs as deny-all. Encode them as empty arrays so
+	// the server's validation/defaulting path receives an array rather than JSON
+	// null, which would otherwise bypass the nil default.
+	payload := struct {
+		Name                string   `json:"name"`
+		Description         string   `json:"description"`
+		AccessToken         string   `json:"access_token,omitempty"`
+		IsCustomAccessToken bool     `json:"is_custom_access_token"`
+		AllowList           []string `json:"allow_list"`
+		ResourceAllowList   []string `json:"resource_allow_list"`
+	}{
+		Name:                mcpClient.Name,
+		Description:         mcpClient.Description,
+		AccessToken:         mcpClient.AccessToken,
+		IsCustomAccessToken: mcpClient.IsCustomAccessToken,
+		AllowList:           mcpClient.AllowList,
+		ResourceAllowList:   mcpClient.ResourceAllowList,
+	}
+	if payload.AllowList == nil {
+		payload.AllowList = []string{}
+	}
+	if payload.ResourceAllowList == nil {
+		payload.ResourceAllowList = []string{}
+	}
+	body, err := json.Marshal(&payload)
 	if err != nil {
 		return "", fmt.Errorf("failed to marshal client data: %w", err)
 	}

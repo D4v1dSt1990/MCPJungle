@@ -385,6 +385,33 @@ func TestCreateMcpClientWithEmptyAllowList(t *testing.T) {
 	}
 }
 
+func TestCreateMcpClientNormalizesOmittedACLs(t *testing.T) {
+	t.Parallel()
+
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var payload map[string]json.RawMessage
+		if err := json.NewDecoder(r.Body).Decode(&payload); err != nil {
+			t.Fatalf("failed to decode request body: %v", err)
+		}
+		for _, field := range []string{"allow_list", "resource_allow_list"} {
+			value, ok := payload[field]
+			if !ok || string(value) != "[]" {
+				t.Errorf("expected %s to be encoded as [], got %s", field, value)
+			}
+		}
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusCreated)
+		_, _ = w.Write([]byte(`{"access_token":"test-token"}`))
+	}))
+	defer server.Close()
+
+	client := NewClient(server.URL, "test-token", &http.Client{})
+	_, err := client.CreateMcpClient(&types.McpClient{Name: "deny-all"})
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+}
+
 func TestUpdateMcpClientPreservesOmittedAndExplicitEmptyACLs(t *testing.T) {
 	t.Parallel()
 
