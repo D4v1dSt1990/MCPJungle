@@ -1,5 +1,49 @@
 # MCPJungle agent guide
 
+## Global lifecycle governance
+
+This repository adopts GLOBAL-GITHUB-LIFECYCLE-001,
+version 1.2.0, from D4v1dSt1990/mcpjungle-host-tools.
+
+Policy path:
+docs/policies/GLOBAL-GITHUB-LIFECYCLE.md
+
+Pinned revision:
+ca895e97e653909701dedbc298ca681962520859
+
+The pinned policy must be retrieved, read in full and
+verified before repository work. Missing policy,
+unverified provenance or unresolved conflicts block
+the affected operation.
+
+- Repository: D4v1dSt1990/MCPJungle.
+- Development: authorized isolated feature or
+  governance branches and worktrees.
+- New development worktrees use the verified
+  development SSD at /mnt/development/worktrees.
+- Existing upstream contribution and review
+  requirements remain binding.
+- Main and release branches are protected.
+- Governance, security and audit issues are protected
+  against automatic closure.
+- Production gateway installation, configuration
+  and service changes require separate authorization.
+- Deployment requires verified CI, independent review,
+  explicit approval, backup and rollback evidence.
+- No automatic extension of MCP permissions.
+- No cleanup roots are authorized until separately
+  defined and approved.
+- Existing backups and rollback artifacts must be
+  retained until an approved retention policy exists.
+- Missing execution, review or deployment capabilities
+  must be documented and handled fail-closed.
+- New policy versions require separate verification
+  and explicit activation.
+
+This integration does not grant runtime, registry,
+deployment, root or production permissions.
+
+
 ## Project and scope
 
 MCPJungle is a self-hosted MCP registry and gateway. One Go binary runs the HTTP server and the management CLI. The gateway exposes upstream tools, prompts, and resources through Streamable HTTP and legacy SSE; upstream connections also support STDIO. SQLite is the local default; PostgreSQL is supported for shared deployments.
