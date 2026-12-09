@@ -1056,7 +1056,11 @@ fi
 log "Homebrew formula config (from .goreleaser.yaml)"
 sed -n '/^brews:/,/^dockers:/p' "$ROOT_DIR/.goreleaser.yaml" || true
 
-# 14) Run manual API error response verification against an isolated server
+# 14) Run focused tool-list sync verification
+log "Running focused tool-list sync verification"
+"$ROOT_DIR/scripts/test-tool-list-sync.sh"
+
+# 15) Run manual API error response verification against an isolated server
 log "Running manual API error response verification"
 BIN_PATH="$BIN_PATH" "$ROOT_DIR/scripts/test-api-error-responses.sh"
 popd >/dev/null
