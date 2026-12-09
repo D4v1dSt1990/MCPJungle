@@ -385,6 +385,7 @@ func (s *Server) setupRouter() (*gin.Engine, error) {
 			dashboardAPI.GET("/prompts", s.dashboardPromptsHandler())
 			dashboardAPI.PATCH("/prompts/:name/enabled", s.dashboardSetPromptEnabledHandler())
 			dashboardAPI.GET("/resources", s.dashboardResourcesHandler())
+			dashboardAPI.GET("/client-permissions", s.dashboardClientPermissionsHandler())
 			dashboardAPI.GET("/diagnostics", s.dashboardDiagnosticsHandler())
 		}
 	}

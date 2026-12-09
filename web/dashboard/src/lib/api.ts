@@ -1,5 +1,6 @@
 import type {
   DashboardCreateToolGroupInput,
+  DashboardClientPermissionsResponse,
   DashboardDiagnosticsResponse,
   DashboardOAuthSessionResponse,
   DashboardOverviewResponse,
@@ -45,6 +46,8 @@ export const api = {
   toolGroups: () => requestJSON<DashboardToolGroupsResponse>("/api/dashboard/tool-groups"),
   prompts: () => requestJSON<DashboardPromptsResponse>("/api/dashboard/prompts"),
   resources: () => requestJSON<DashboardResourcesResponse>("/api/dashboard/resources"),
+  clientPermissions: () =>
+    requestJSON<DashboardClientPermissionsResponse>("/api/dashboard/client-permissions"),
   diagnostics: () => requestJSON<DashboardDiagnosticsResponse>("/api/dashboard/diagnostics"),
   registerServer: (body: DashboardRegisterServerInput) =>
     requestJSON<DashboardRegisterServerResponse>("/api/dashboard/servers", {
