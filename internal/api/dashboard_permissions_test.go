@@ -19,11 +19,11 @@ func TestDashboardClientPermissionsNormalizesNullACLsWithoutExposingTokens(t *te
 	defer setup.Cleanup()
 
 	err := setup.DB.Create(&model.McpClient{
-		Name:               "legacy-client",
-		Description:        "legacy",
-		AccessToken:        "secret-token",
-		AllowList:          datatypes.JSON("null"),
-		ResourceAllowList:  datatypes.JSON("null"),
+		Name:              "legacy-client",
+		Description:       "legacy",
+		AccessToken:       "secret-token",
+		AllowList:         datatypes.JSON("null"),
+		ResourceAllowList: datatypes.JSON("null"),
 	}).Error
 	testhelpers.AssertNoError(t, err)
 

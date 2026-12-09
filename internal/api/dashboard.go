@@ -10,10 +10,10 @@ import (
 )
 
 type dashboardClientPermissions struct {
-	Name               string   `json:"name"`
-	Description        string   `json:"description"`
-	AllowedServers     []string `json:"allowed_servers"`
-	AllowedResources   []string `json:"allowed_resources"`
+	Name             string   `json:"name"`
+	Description      string   `json:"description"`
+	AllowedServers   []string `json:"allowed_servers"`
+	AllowedResources []string `json:"allowed_resources"`
 }
 
 type dashboardClientPermissionsResponse struct {
