@@ -4,6 +4,7 @@ export type AppSection =
   | "tool_groups"
   | "prompts"
   | "resources"
+  | "project_permissions"
   | "diagnostics";
 
 export interface DashboardEmptyState {
