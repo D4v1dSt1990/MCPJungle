@@ -340,3 +340,31 @@ func TestParseAllowListWildcardWarns(t *testing.T) {
 	testhelpers.AssertTrue(t, strings.Contains(out, "NOTE:"), "expected warning to contain NOTE:")
 	testhelpers.AssertTrue(t, strings.Contains(out, "access to all MCP Servers"), "expected warning body")
 }
+
+func TestParseResourceAllowList(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name  string
+		input string
+		want  []string
+	}{
+		{name: "empty", input: "", want: []string{}},
+		{name: "wildcard", input: "*", want: []string{types.AllowAllMcpResources}},
+		{
+			name:  "trims and skips empty entries",
+			input: " mcpj://res/a/b , ,mcpj://res/c/d",
+			want:  []string{"mcpj://res/a/b", "mcpj://res/c/d"},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			got := parseResourceAllowList(tt.input)
+			if len(got) != len(tt.want) || strings.Join(got, "|") != strings.Join(tt.want, "|") {
+				t.Fatalf("parseResourceAllowList(%q) = %v, want %v", tt.input, got, tt.want)
+			}
+		})
+	}
+}

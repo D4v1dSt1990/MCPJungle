@@ -39,6 +39,14 @@ Send this token in the `Authorization: Bearer {token}` HTTP header.
   This is highly discouraged in production environments. Prefer explicit allow-lists so each client only gets access to the servers it actually needs.
 </Tip>
 
+<Note>
+  Access to MCP resources is denied by default. To let a client list and read resources, add `--allow-resources` with the canonical resource URIs, or `"*"` for all resources. The client also needs access to the resource's server through `--allow`.
+
+  ```bash
+  mcpjungle create mcp-client cursor-local --allow "calculator" --allow-resources "*"
+  ```
+</Note>
+
 ## Use the token from an MCP client
 
 Your MCP client or bridge must send the token in the `Authorization` header.

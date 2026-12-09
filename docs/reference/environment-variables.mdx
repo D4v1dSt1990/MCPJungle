@@ -221,6 +221,7 @@ When the server starts it resolves the database connection in this order:
 | `POSTGRES_DB` | Database | `postgres` | PostgreSQL database name. |
 | `POSTGRES_DB_FILE` | Database | — | File path for PostgreSQL database name. |
 | `MCPJUNGLE_BIND_HOST` | Server | all interfaces | HTTP listen host or network interface. |
+| `MCPJUNGLE_DASHBOARD_ALLOW_NON_LOOPBACK` | Server | `false` | Explicitly allow the unauthenticated development dashboard through a local container port mapping. Keep disabled for network-facing deployments. |
 | `PORT` | Server | `8080` | HTTP listen port. |
 | `SERVER_MODE` | Server | `development` | Server mode: `development` or `enterprise`. |
 | `MCP_SERVER_INIT_REQ_TIMEOUT_SEC` | Server | `30` | Seconds to wait for MCP server initialization. |

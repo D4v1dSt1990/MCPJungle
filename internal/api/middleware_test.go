@@ -82,6 +82,60 @@ func TestRequireInitialized(t *testing.T) {
 	}
 }
 
+func TestRequireDashboardLoopback(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	server := &Server{}
+	router := gin.New()
+	router.Use(server.requireDashboardLoopback())
+	router.GET("/dashboard", func(c *gin.Context) {
+		c.Status(http.StatusOK)
+	})
+
+	tests := []struct {
+		name           string
+		remoteAddr     string
+		forwardedFor   string
+		expectedStatus int
+	}{
+		{name: "ipv4 loopback", remoteAddr: "127.0.0.1:8080", expectedStatus: http.StatusOK},
+		{name: "ipv6 loopback", remoteAddr: "[::1]:8080", expectedStatus: http.StatusOK},
+		{name: "forwarded remote is ignored", remoteAddr: "127.0.0.1:8080", forwardedFor: "192.0.2.10", expectedStatus: http.StatusOK},
+		{name: "remote ipv4", remoteAddr: "192.0.2.10:8080", expectedStatus: http.StatusForbidden},
+		{name: "invalid remote address", remoteAddr: "not-an-address", expectedStatus: http.StatusForbidden},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			req := httptest.NewRequest(http.MethodGet, "/dashboard", nil)
+			req.RemoteAddr = tt.remoteAddr
+			if tt.forwardedFor != "" {
+				req.Header.Set("X-Forwarded-For", tt.forwardedFor)
+			}
+			w := httptest.NewRecorder()
+			router.ServeHTTP(w, req)
+			if w.Code != tt.expectedStatus {
+				t.Fatalf("expected status %d, got %d", tt.expectedStatus, w.Code)
+			}
+		})
+	}
+}
+
+func TestRequireDashboardLoopbackAllowsExplicitDockerConfiguration(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	server := &Server{allowNonLoopbackDashboard: true}
+	router := gin.New()
+	router.Use(server.requireDashboardLoopback())
+	router.GET("/dashboard", func(c *gin.Context) { c.Status(http.StatusOK) })
+
+	req := httptest.NewRequest(http.MethodGet, "/dashboard", nil)
+	req.RemoteAddr = "172.18.0.1:8080"
+	w := httptest.NewRecorder()
+	router.ServeHTTP(w, req)
+	if w.Code != http.StatusOK {
+		t.Fatalf("expected explicit Docker configuration to allow the published dashboard, got %d", w.Code)
+	}
+}
+
 func TestVerifyUserAuthForAPIAccess(t *testing.T) {
 	gin.SetMode(gin.TestMode)
 	setup := testhelpers.SetupTestDB(t)

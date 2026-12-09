@@ -349,3 +349,20 @@ func TestUpdateClientInvalidAccessToken(t *testing.T) {
 		t.Error("Expected client update to fail with invalid access token")
 	}
 }
+
+func TestUpdateClientResourceAllowListWithoutReplacingToken(t *testing.T) {
+	setup := testhelpers.SetupTestDB(t)
+	defer setup.Cleanup()
+
+	svc := NewMCPClientService(setup.DB)
+	created, err := svc.CreateClient(model.McpClient{Name: "test-client"})
+	testhelpers.AssertNoError(t, err)
+
+	updated, err := svc.UpdateClient(model.McpClient{
+		Name:              "test-client",
+		ResourceAllowList: []byte(`["mcpj://res/server/abc"]`),
+	})
+	testhelpers.AssertNoError(t, err)
+	testhelpers.AssertEqual(t, created.AccessToken, updated.AccessToken)
+	testhelpers.AssertEqual(t, `["mcpj://res/server/abc"]`, string(updated.ResourceAllowList))
+}

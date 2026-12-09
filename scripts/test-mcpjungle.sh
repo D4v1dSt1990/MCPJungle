@@ -1006,7 +1006,7 @@ rm -f "$PROXY_HEADERS_CONFIG"
 unset PROXY_HEADERS_CONFIG
 
 HEADER_SCRUB_CLIENT_TOKEN="proxy_headers_client_token_12345"
-HOME="$ENTERPRISE_ADMIN_HOME" "$BIN_PATH" --registry "$ENTERPRISE_URL" create mcp-client proxy-headers-client --allow "proxy-headers" --access-token "$HEADER_SCRUB_CLIENT_TOKEN" >/dev/null
+HOME="$ENTERPRISE_ADMIN_HOME" "$BIN_PATH" --registry "$ENTERPRISE_URL" create mcp-client proxy-headers-client --allow "proxy-headers" --allow-resources "*" --access-token "$HEADER_SCRUB_CLIENT_TOKEN" >/dev/null
 run_mcp_proxy_header_scrub_check >/dev/null
 
 ENTERPRISE_GROUP_CONFIG=$(mktemp)

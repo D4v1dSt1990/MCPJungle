@@ -36,6 +36,8 @@ var createMcpClientCmd = &cobra.Command{
 		"You can also set a custom access token by using the --access-token flag.\n" +
 		"Use the --allow option to control which MCP servers the client can access:\n" +
 		"    --allow \"server1, server2, server3\" | --allow \"*\"\n" +
+		"Use the --allow-resources option to grant access to MCP resources by canonical URI:\n" +
+		"    --allow-resources \"mcpj://res/server/id\" | --allow-resources \"*\"\n" +
 		"It is mandatory to either specify the name or a config file.\n" +
 		"This command is only available in Enterprise mode.",
 	RunE: runCreateMcpClient,
@@ -77,10 +79,11 @@ var createToolGroupCmd = &cobra.Command{
 }
 
 var (
-	createMcpClientCmdAllowedServers string
-	createMcpClientCmdDescription    string
-	createMcpClientCmdAccessToken    string
-	createMcpClientCmdConfigFilePath string
+	createMcpClientCmdAllowedServers   string
+	createMcpClientCmdAllowedResources string
+	createMcpClientCmdDescription      string
+	createMcpClientCmdAccessToken      string
+	createMcpClientCmdConfigFilePath   string
 
 	createUserCmdAccessToken    string
 	createUserCmdConfigFilePath string
@@ -95,6 +98,14 @@ func init() {
 		"",
 		"Comma-separated list of MCP servers that this client is allowed to access.\n"+
 			"By default, the list is empty, meaning the client cannot access any MCP servers.",
+	)
+	createMcpClientCmd.Flags().StringVar(
+		&createMcpClientCmdAllowedResources,
+		"allow-resources",
+		"",
+		"Comma-separated list of MCP resource URIs that this client is allowed to list and read.\n"+
+			"Use \"*\" to allow all resources. The client also needs access to the resource's MCP server (--allow).\n"+
+			"By default, the list is empty, meaning the client cannot access any MCP resources.",
 	)
 	createMcpClientCmd.Flags().StringVar(
 		&createMcpClientCmdDescription,
@@ -157,10 +168,12 @@ func runCreateMcpClient(cmd *cobra.Command, args []string) error {
 
 		// no config file provided, use command line args
 		allowList := parseAllowList(createMcpClientCmdAllowedServers, cmd)
+		resourceAllowList := parseResourceAllowList(createMcpClientCmdAllowedResources)
 		client = &types.McpClient{
-			Name:        args[0],
-			Description: createMcpClientCmdDescription,
-			AllowList:   allowList,
+			Name:              args[0],
+			Description:       createMcpClientCmdDescription,
+			AllowList:         allowList,
+			ResourceAllowList: resourceAllowList,
 		}
 		if createMcpClientCmdAccessToken != "" {
 			client.AccessToken = createMcpClientCmdAccessToken
@@ -178,9 +191,10 @@ func runCreateMcpClient(cmd *cobra.Command, args []string) error {
 			return fmt.Errorf("config file must define a client name")
 		}
 		client = &types.McpClient{
-			Name:        config.Name,
-			Description: config.Description,
-			AllowList:   config.AllowMcpServers,
+			Name:              config.Name,
+			Description:       config.Description,
+			AllowList:         config.AllowMcpServers,
+			ResourceAllowList: config.AllowMcpResources,
 		}
 		accessToken, err := resolveAccessTokenFromConfig(config.AccessToken, config.AccessTokenRef)
 		if err != nil {
@@ -217,6 +231,10 @@ func runCreateMcpClient(cmd *cobra.Command, args []string) error {
 		cmd.Println("Servers accessible: " + strings.Join(client.AllowList, ","))
 	} else {
 		cmd.Println("This client does not have access to any MCP servers.")
+	}
+
+	if len(client.ResourceAllowList) > 0 {
+		cmd.Println("Resources accessible: " + strings.Join(client.ResourceAllowList, ","))
 	}
 
 	if !client.IsCustomAccessToken {
@@ -410,4 +428,16 @@ func warnAllowAll(cmd *cobra.Command) {
 	cmd.Println("NOTE: This client will have access to all MCP Servers because a wildcard is used.")
 	cmd.Println("This practice is highly discouraged!")
 	cmd.Println()
+}
+
+// parseResourceAllowList parses a comma-separated string of MCP resource URIs into a slice.
+// Empty entries are ignored. The server validates the entries.
+func parseResourceAllowList(input string) []string {
+	resourceAllowList := make([]string, 0)
+	for _, entry := range strings.Split(input, ",") {
+		if trimmed := strings.TrimSpace(entry); trimmed != "" {
+			resourceAllowList = append(resourceAllowList, trimmed)
+		}
+	}
+	return resourceAllowList
 }

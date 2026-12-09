@@ -12,6 +12,10 @@ type McpClient struct {
 
 	// AllowList is a list of MCP Servers that this client is allowed to access from MCPJungle.
 	AllowList []string `json:"allow_list"`
+
+	// ResourceAllowList is a list of canonical MCPJungle resource URIs that this
+	// client is allowed to list and read. The server allow list is also required.
+	ResourceAllowList []string `json:"resource_allow_list,omitempty"`
 }
 
 // AccessTokenRef describes how to load a secret access token from an external source.
@@ -36,6 +40,11 @@ type McpClientConfig struct {
 	// Use the wildcard operator "*" to allow access to all MCP servers in MCPJungle.
 	AllowMcpServers []string `json:"allowed_servers"`
 
+	// AllowMcpResources is a list of canonical MCPJungle resource URIs that this
+	// client is allowed to list and read. Use "*" only for an explicitly
+	// authorized all-resources client.
+	AllowMcpResources []string `json:"allowed_resources"`
+
 	// AccessToken allows you to provide a custom access token the client can use
 	// to authenticate with MCPJungle.
 	// It is not recommended to use this field in production environments, since
@@ -53,3 +62,6 @@ type McpClientConfig struct {
 // AllowAllMcpServers is a wildcard operator used to indicate that a mcp client has access to all mcp servers
 // in mcpjungle.
 const AllowAllMcpServers = "*"
+
+// AllowAllMcpResources is the explicit wildcard for resource access.
+const AllowAllMcpResources = "*"
